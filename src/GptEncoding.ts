@@ -483,15 +483,15 @@ export class GptEncoding {
       yield encodedMessageSeparator
     }
 
-    // every reply is primed with <|start|>assistant<|message|>
+    // An empty prime omits the entire assistant header, including its separator.
     const assistantPrime =
       encodeOptions?.primeWithAssistantResponse ?? 'assistant'
     if (assistantPrime.length > 0) {
       yield [chatStartToken]
       yield* this.encodeGenerator(assistantPrime, encodeOptions)
-    }
-    if (encodedRoleSeparator.length > 0) {
-      yield encodedRoleSeparator
+      if (encodedRoleSeparator.length > 0) {
+        yield encodedRoleSeparator
+      }
     }
   }
 
