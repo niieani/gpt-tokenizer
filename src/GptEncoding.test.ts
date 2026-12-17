@@ -457,6 +457,23 @@ describe.each(['gpt-3.5-turbo', 'gpt-4o', 'gpt-oss-20b'])(
   },
 )
 
+test.each(['gpt-3.5-0301', 'gpt-4o'] as const)(
+  '%s omits the entire assistant prefix when priming is disabled',
+  async (modelName) => {
+    const encoding: GptEncoding = (await import(`./model/${modelName}.ts`))
+      .default
+    const { roleSeparator, messageSeparator } = chatModelParams[modelName]
+    const options = { primeWithAssistantResponse: '' }
+    const chat = [{ role: 'user', content: 'Hello' }]
+
+    expect(encoding.encodeChat([], undefined, options)).toEqual([])
+    const tokens = encoding.encodeChat(chat, undefined, options)
+    expect(encoding.decode(tokens)).toBe(
+      `<|im_start|>user${roleSeparator}Hello<|im_end|>${messageSeparator}`,
+    )
+  },
+)
+
 describe.each(chatModelNames)('%s', async (modelName) => {
   const encoding: GptEncoding = await import(`./model/${modelName}.ts`).then(
     (mod) => mod.default,
